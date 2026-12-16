@@ -81,11 +81,29 @@
       <div><span class="eyebrow">BOOK AN APPOINTMENT</span><h2>আপনার সুবিধামতো <em>যোগাযোগ করুন।</em></h2>
         <p>অ্যাপয়েন্টমেন্টের জন্য ফোন বা WhatsApp-এ যোগাযোগ করুন। আপনার সময় নিশ্চিত করতে চেম্বারের সঙ্গে কথা বলুন।</p>
       </div>
-      <div class="appointment-panel">
-        <div class="panel-icon">＋</div><h3>অ্যাপয়েন্টমেন্টের অনুরোধ</h3>
-        <p>ফোন নম্বর ও WhatsApp লিংক যুক্ত হলে এখানে সরাসরি যোগাযোগ করতে পারবেন।</p>
-        <a class="button button-primary full" href="#contact">যোগাযোগের তথ্য দেখুন</a>
-      </div>
+      <form class="appointment-panel appointment-form" id="appointmentForm">
+        <div class="panel-icon">＋</div><h3>WhatsApp-এ অ্যাপয়েন্টমেন্ট নিন</h3>
+        <p>নিচের তথ্য পূরণ করে পাঠান। WhatsApp-এ মেসেজটি তৈরি হবে; পাঠানোর আগে আপনি দেখে নিতে পারবেন।</p>
+        <label for="patientName">আপনার নাম</label>
+        <input id="patientName" name="patientName" type="text" placeholder="আপনার নাম লিখুন" required maxlength="80">
+        <label for="patientPhone">মোবাইল নম্বর</label>
+        <input id="patientPhone" name="patientPhone" type="tel" placeholder="01XXXXXXXXX" required maxlength="20">
+        <label for="treatment">কোন সেবা নিতে চান?</label>
+        <select id="treatment" name="treatment" required>
+          <option value="">সেবা নির্বাচন করুন</option>
+          <option>দাঁত পরীক্ষা ও পরামর্শ</option><option>স্কেলিং ও পলিশিং</option>
+          <option>রুট ক্যানাল ট্রিটমেন্ট</option><option>দাঁত ফিলিং</option>
+          <option>দাঁত তোলা</option><option>কসমেটিক ডেন্টিস্ট্রি</option><option>অন্যান্য / পরামর্শ চাই</option>
+        </select>
+        <label for="preferredDate">পছন্দের তারিখ</label>
+        <input id="preferredDate" name="preferredDate" type="date" required>
+        <label for="preferredTime">পছন্দের সময়</label>
+        <select id="preferredTime" name="preferredTime" required>
+          <option value="">সময় নির্বাচন করুন</option><option>সকাল</option><option>দুপুর</option><option>বিকেল</option><option>সন্ধ্যা</option>
+        </select>
+        <button class="button button-primary full" type="submit">WhatsApp-এ অ্যাপয়েন্টমেন্ট পাঠান ↗</button>
+        <small class="form-note">এটি শুধু WhatsApp-এ মেসেজ তৈরি করবে। অ্যাপয়েন্টমেন্ট নিশ্চিত করতে ক্লিনিকের উত্তর অপেক্ষা করুন।</small>
+      </form>
     </section>
 
     <section class="contact-section section" id="contact">
