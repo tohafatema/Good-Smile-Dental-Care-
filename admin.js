@@ -77,15 +77,16 @@ function renderPatients() {
   $("patientsBody").innerHTML = rows.length ? rows.map(p => {
     const paid = paidTotal(p), due = dueTotal(p);
     return `<tr>
-      <td><strong>${safe(p.name)}</strong><small>${safe(p.phone)}</small></td>
-      <td>${safe(p.complaint || "—")}</td><td>${safe(p.tooth_number || "—")}</td>
-      <td>প্রয়োজন: ${p.xray_needed ? "হ্যাঁ":"না"}<small>করা: ${p.xray_done ? "হ্যাঁ":"না"}</small></td>
-      <td>৳${money(p.total_bill)}</td><td>৳${money(paid)}</td><td><strong>৳${money(due)}</strong></td>
-      <td><button class="table-action" data-edit="${p.id}">এডিট</button><button class="table-action" data-pay="${p.id}">পেমেন্ট</button></td>
+      <td data-label="রোগী"><strong>${safe(p.name)}</strong><small>${safe(p.phone)}</small></td>
+      <td data-label="সমস্যা">${safe(p.complaint || "—")}</td><td data-label="দাঁতের নম্বর">${safe(p.tooth_number || "—")}</td>
+      <td data-label="এক্স-রে">প্রয়োজন: ${p.xray_needed ? "হ্যাঁ":"না"}<small>করা: ${p.xray_done ? "হ্যাঁ":"না"}</small></td>
+      <td data-label="মোট বিল">৳${money(p.total_bill)}</td><td data-label="জমা">৳${money(paid)}</td><td data-label="বকেয়া"><strong>৳${money(due)}</strong></td>
+      <td data-label="অ্যাকশন"><button class="table-action" data-edit="${p.id}">এডিট</button><button class="table-action" data-pay="${p.id}">পেমেন্ট</button><button class="table-action" data-print="${p.id}">প্রিন্ট / PDF</button></td>
     </tr>`;
   }).join("") : `<tr><td colspan="8">কোনো রোগী পাওয়া যায়নি।</td></tr>`;
   $("patientsBody").querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editPatient(b.dataset.edit)));
   $("patientsBody").querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", () => openPayments(b.dataset.pay)));
+  $("patientsBody").querySelectorAll("[data-print]").forEach(b => b.addEventListener("click", () => printPatientRecord(b.dataset.print)));
 }
 
 $("patientSearch").addEventListener("input", renderPatients);
@@ -95,10 +96,27 @@ function renderAppointments() {
   const q = $("appointmentSearch").value.trim().toLowerCase();
   const rows = appointmentsCache.filter(a => `${a.patient_name} ${a.patient_phone}`.toLowerCase().includes(q));
   $("appointmentsBody").innerHTML = rows.length ? rows.map(a => `<tr>
-    <td><strong>${safe(a.serial_no || "—")}</strong></td><td>${safe(a.preferred_date || "—")}</td>
-    <td>${safe(a.patient_name)}</td><td>${safe(a.patient_phone)}</td><td>${safe(a.treatment)}</td>
-    <td>${safe(a.preferred_time)}</td><td>${safe(a.status || "নতুন অনুরোধ")}</td>
+    <td data-label="সিরিয়াল"><strong>${safe(a.serial_no || "—")}</strong></td><td data-label="তারিখ">${safe(a.preferred_date || "—")}</td>
+    <td data-label="রোগীর নাম">${safe(a.patient_name)}</td><td data-label="ফোন">${safe(a.patient_phone)}</td><td data-label="সেবা">${safe(a.treatment)}</td>
+    <td data-label="পছন্দের সময়">${safe(a.preferred_time)}</td><td data-label="অবস্থা">${safe(a.status || "নতুন অনুরোধ")}</td>
   </tr>`).join("") : `<tr><td colspan="7">কোনো অ্যাপয়েন্টমেন্ট পাওয়া যায়নি।</td></tr>`;
+}
+
+
+function printPatientRecord(id) {
+  const p = patientsCache.find(x => x.id === id); if (!p) return;
+  const payments = [...(p.payments || [])].sort((a,b) => String(a.paid_on).localeCompare(String(b.paid_on)));
+  const paid = paidTotal(p), due = dueTotal(p);
+  const paymentRows = payments.length ? payments.map(x => `<tr><td>${safe(x.paid_on || "—")}</td><td>৳${money(x.amount)}</td></tr>`).join("") : `<tr><td colspan="2">এখনও কোনো পেমেন্ট নেই</td></tr>`;
+  const w = window.open("", "_blank");
+  if (!w) { status("patientStatus", "প্রিন্ট পেজ খুলতে পারেনি। ব্রাউজারের pop-up অনুমতি দিন।", true); return; }
+  w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>রোগীর রেকর্ড - ${safe(p.name)}</title><style>
+  body{font-family:Arial,'Noto Sans Bengali',sans-serif;color:#183247;margin:28px;line-height:1.55}.head{text-align:center;border-bottom:2px solid #087eaa;padding-bottom:14px;margin-bottom:20px}h1{margin:0;color:#087eaa;font-size:24px}.muted{color:#617783}h2{font-size:17px;margin:22px 0 8px;color:#075b83}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 22px}.item{padding:7px 0;border-bottom:1px solid #e5ecef}.item b{display:block;font-size:12px;color:#607783}table{width:100%;border-collapse:collapse}td,th{padding:9px;border:1px solid #dce6e9;text-align:left}.totals{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.total{background:#f0f7f9;padding:12px;border-radius:8px}.total b{display:block;font-size:12px}.note{white-space:pre-wrap;border:1px solid #e3ecef;padding:12px;border-radius:8px;min-height:35px}.actions{margin:20px 0;text-align:center}.actions button{padding:10px 18px;background:#087eaa;color:white;border:0;border-radius:8px;font-size:15px}@media print{body{margin:12mm}.actions{display:none}}@media(max-width:600px){body{margin:14px}.grid,.totals{grid-template-columns:1fr}}
+  </style></head><body><div class="head"><h1>GOOD SMILE DENTAL CARE</h1><div>রোগীর চিকিৎসা ও বিলের রেকর্ড</div><div class="muted">রেল বাজার প্রাইমারি স্কুলের সামনে, একাডেমি মোড়, চুয়াডাঙ্গা</div><div class="muted">ডেন্টিস্ট: কাসিম আল মুতামিন</div></div>
+  <div class="grid"><div class="item"><b>রোগীর নাম</b>${safe(p.name)}</div><div class="item"><b>ফোন নম্বর</b>${safe(p.phone)}</div><div class="item"><b>সমস্যা / অভিযোগ</b>${safe(p.complaint || "—")}</div><div class="item"><b>দাঁতের নম্বর</b>${safe(p.tooth_number || "—")}</div><div class="item"><b>এক্স-রে প্রয়োজন</b>${p.xray_needed ? "হ্যাঁ":"না"}</div><div class="item"><b>এক্স-রে সম্পন্ন</b>${p.xray_done ? "হ্যাঁ":"না"}</div></div>
+  <h2>চিকিৎসকের নোট</h2><div class="note">${safe(p.notes || "—")}</div><h2>বিলের হিসাব</h2><div class="totals"><div class="total"><b>মোট বিল</b>৳${money(p.total_bill)}</div><div class="total"><b>মোট জমা</b>৳${money(paid)}</div><div class="total"><b>বকেয়া</b>৳${money(due)}</div></div>
+  <h2>পেমেন্টের ইতিহাস</h2><table><thead><tr><th>তারিখ</th><th>জমা (৳)</th></tr></thead><tbody>${paymentRows}</tbody></table><p class="muted">প্রিন্টের তারিখ: ${safe(todayDhaka())}</p><div class="actions"><button onclick="window.print()">প্রিন্ট করুন / PDF হিসেবে সংরক্ষণ</button></div></body></html>`);
+  w.document.close();
 }
 
 function clearPatientForm() {
@@ -165,7 +183,7 @@ async function openPayments(id) {
   $("payDate").value = todayDhaka(); $("payAmount").value = ""; $("payNote").value = "";
   const {data,error} = await supabase.from("payments").select("*").eq("patient_id",id).order("paid_on",{ascending:false});
   if (error) { status("patientStatus","পেমেন্টের ইতিহাস লোড হয়নি।",true); return; }
-  $("paymentsBody").innerHTML = data.length ? data.map(x => `<tr><td>${safe(x.paid_on)}</td><td>৳${money(x.amount)}</td><td>${safe(x.note || "—")}</td></tr>`).join("") : `<tr><td colspan="3">এখনও কোনো পেমেন্ট নেই।</td></tr>`;
+  $("paymentsBody").innerHTML = data.length ? data.map(x => `<tr><td data-label="তারিখ">${safe(x.paid_on)}</td><td data-label="টাকা">৳${money(x.amount)}</td><td data-label="মন্তব্য">${safe(x.note || "—")}</td></tr>`).join("") : `<tr><td colspan="3">এখনও কোনো পেমেন্ট নেই।</td></tr>`;
   $("paymentArea").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("closePaymentBtn").addEventListener("click",()=>$("paymentArea").classList.add("hidden"));
