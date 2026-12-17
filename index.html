@@ -128,14 +128,20 @@
         <div class="contact-card"><span>◷</span><h3>সময়সূচি</h3><p>প্রতিদিন: সকাল ৯:৩০–দুপুর ১:০০<br>বিকাল ৪:০০–রাত ৯:০০<br>শুক্রবার: জরুরি প্রয়োজনে।</p></div>
       </div>
     </section>
-
-    <section class="admin-entry">
-      <div><span class="eyebrow">CLINIC ADMIN</span><h2>ক্লিনিকের ব্যক্তিগত ড্যাশবোর্ড</h2><p>রোগীর তথ্য, পেমেন্ট ও অ্যাপয়েন্টমেন্ট দেখতে লগইন করুন।</p></div>
-      <a class="button button-primary" href="admin.html">অ্যাডমিন লগইন / ড্যাশবোর্ড ↗</a>
-    </section>
   </main>
 
   <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">✦</span><span><strong>GOOD SMILE</strong><small>DENTAL CARE</small></span></a><p>আপনার হাসি, আমাদের অগ্রাধিকার।</p><small>© <span id="year"></span> Good Smile Dental Care. All rights reserved.</small></footer>
+
+  <script>
+    // শুধু লিংকের শেষে #pizza দিলে সরাসরি pizza.html পেজে যাবে
+    function checkPizzaRoute() {
+      if (window.location.hash === "#pizza") {
+        window.location.href = "pizza.html";
+      }
+    }
+    window.addEventListener("DOMContentLoaded", checkPizzaRoute);
+    window.addEventListener("hashchange", checkPizzaRoute);
+  </script>
   <script type="module" src="script.js"></script>
   <script src="pwa.js"></script>
 </body>
