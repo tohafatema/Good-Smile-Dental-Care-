@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="seasonalBanner"></div>
+
   <div class="greeting-bar" id="greetingBar" aria-live="polite">
     <strong>আসসালামু আলাইকুম।</strong>
     <span id="timeGreeting">শুভেচ্ছা জানাই</span>
@@ -80,11 +82,22 @@
       <div class="about-visual doctor-visual">
         <img src="doctor.png" alt="Good Smile Dental Care-এর চিকিৎসক" onerror="this.style.display='none'">
       </div>
-      <div class="about-copy"><span class="eyebrow">ABOUT OUR CLINIC</span><h2>আপনার আস্থাই <em>আমাদের শক্তি।</em></h2>
+      <div class="about-copy">
+        <span class="eyebrow">ABOUT OUR CLINIC</span>
+        <h2>আপনার আস্থাই <em>আমাদের শক্তি।</em></h2>
         <p>Good Smile Dental Care-এ আমরা রোগীবান্ধব পরিবেশ, পরিচ্ছন্নতা এবং যত্নশীল ডেন্টাল সেবাকে গুরুত্ব দিই।</p>
-        <h3>ডেন্টিস্ট কাসিম আল মুতামিন</h3>
-        <p>D.M.T (Dental)<br>F.T. (কুষ্টিয়া মেডিকেল কলেজ হাসপাতাল)</p>
-        <ul><li>রোগীর কথা মনোযোগ দিয়ে শোনা</li><li>চিকিৎসার আগে প্রয়োজনীয় পরামর্শ</li><li>চিকিৎসা ও খরচ সম্পর্কে পরিষ্কার ধারণা</li></ul>
+        <ul>
+          <li>রোগীর কথা মনোযোগ দিয়ে শোনা</li>
+          <li>চিকিৎসার আগে প্রয়োজনীয় পরামর্শ</li>
+          <li>চিকিৎসা ও খরচ সম্পর্কে পরিষ্কার ধারণা</li>
+        </ul>
+        <div style="background:#f4fafc;border:1px solid #d1e9f0;border-left:4px solid #087eaa;border-radius:10px;padding:16px 20px;margin:18px 0;max-width:420px;box-shadow:0 2px 8px rgba(8,126,170,0.08);">
+          <h3 style="margin:0 0 6px 0;color:#087eaa;font-size:1.25rem;font-weight:700;">ডেন্টিস্ট কাসিম আল মুতামিন</h3>
+          <p style="margin:0;color:#334155;font-size:0.95rem;line-height:1.6;">
+            <strong>D.M.T (Dental)</strong><br>
+            F.T. (কুষ্টিয়া মেডিকেল কলেজ হাসপাতাল)
+          </p>
+        </div>
         <a class="text-link" href="#contact">যোগাযোগ করুন <span>→</span></a>
       </div>
     </section>
@@ -132,7 +145,12 @@
 
   <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">✦</span><span><strong>GOOD SMILE</strong><small>DENTAL CARE</small></span></a><p>আপনার হাসি, আমাদের অগ্রাধিকার।</p><small>© <span id="year"></span> Good Smile Dental Care. All rights reserved.</small></footer>
 
+  <script src="seasonal-banner.js"></script>
   <script>
+    if (window.renderSeasonalBanner) {
+      window.renderSeasonalBanner("seasonalBanner");
+    }
+
     // শুধু লিংকের শেষে #pizza দিলে সরাসরি pizza.html পেজে যাবে
     function checkPizzaRoute() {
       if (window.location.hash === "#pizza") {
